@@ -1,17 +1,777 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <title>ChronoKeep – 个人日程管理</title>
-  <style>
-    body{font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;
-         text-align:center;margin-top:120px;color:#333;}
-    h1{color:#2e7dff;}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AtomPlanner - 智能跨平台日程管理工具</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 基础样式与变量定义 */
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #4cc9f0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-color: #6c757d;
+            --success-color: #4bb543;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            line-height: 1.6;
+            color: var(--dark-color);
+            background-color: #fefefe;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            text-align: center;
+            font-size: 16px;
+        }
+        
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        /* 导航栏 */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 0;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 28px;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark-color);
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            font-size: 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--dark-color);
+        }
+        
+        /* 英雄区域 */
+        .hero {
+            padding: 100px 0 80px;
+            background: linear-gradient(135deg, #f5f7ff 0%, #eef1ff 100%);
+        }
+        
+        .hero-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+        }
+        
+        .hero-text {
+            flex: 1;
+        }
+        
+        .hero-image {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            line-height: 1.2;
+            color: var(--dark-color);
+        }
+        
+        .hero h1 span {
+            color: var(--primary-color);
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: var(--gray-color);
+            max-width: 600px;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .device-mockup {
+            max-width: 100%;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .device-mockup:hover {
+            transform: translateY(-10px);
+        }
+        
+        /* 功能区域 */
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .section-title h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+        
+        .section-title p {
+            color: var(--gray-color);
+            max-width: 700px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+        }
+        
+        .features {
+            padding: 100px 0;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background-color: rgba(67, 97, 238, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+        
+        .feature-icon i {
+            font-size: 30px;
+            color: var(--primary-color);
+        }
+        
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+        
+        /* 演示区域 */
+        .demo {
+            padding: 100px 0;
+            background-color: #f8f9ff;
+        }
+        
+        .demo-container {
+            display: flex;
+            align-items: center;
+            gap: 50px;
+        }
+        
+        .demo-text {
+            flex: 1;
+        }
+        
+        .demo-visual {
+            flex: 1;
+        }
+        
+        .demo-visual img {
+            width: 100%;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        
+        /* 简易日程表示例 */
+        .schedule-demo {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+        }
+        
+        .schedule-demo h4 {
+            margin-bottom: 20px;
+            color: var(--dark-color);
+        }
+        
+        .schedule-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+        
+        .time-badge {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-right: 15px;
+            min-width: 85px;
+            text-align: center;
+        }
+        
+        .schedule-text {
+            flex: 1;
+        }
+        
+        /* 技术栈区域 */
+        .tech-stack {
+            padding: 100px 0;
+        }
+        
+        .tech-icons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 40px;
+            margin-top: 50px;
+        }
+        
+        .tech-item {
+            text-align: center;
+            width: 100px;
+        }
+        
+        .tech-icon {
+            width: 70px;
+            height: 70px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            box-shadow: var(--shadow);
+            font-size: 32px;
+            color: var(--primary-color);
+        }
+        
+        /* 页脚 */
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 70px 0 30px;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 50px;
+            margin-bottom: 50px;
+        }
+        
+        .footer-logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .footer-links h4 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .footer-links ul {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-links a {
+            color: #b0b7c3;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .footer-links a:hover {
+            color: white;
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-icons a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .social-icons a:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-3px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #b0b7c3;
+            font-size: 0.9rem;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 992px) {
+            .hero-content, .demo-container {
+                flex-direction: column;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .section-title h2 {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 40px;
+            }
+        }
+    </style>
 </head>
 <body>
-  <h1>ChronoKeep 即将上线</h1>
-  <p>跨平台个人日程管理工具，支持手机端与电脑端同步。</p>
-  <p>敬请期待……</p>
+    <!-- 导航栏 -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="#" class="logo">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>AtomPlanner</span>
+                </a>
+                
+                <ul class="nav-links">
+                    <li><a href="#home">首页</a></li>
+                    <li><a href="#features">功能</a></li>
+                    <li><a href="#demo">演示</a></li>
+                    <li><a href="#tech">技术栈</a></li>
+                    <li><a href="#contact">联系</a></li>
+                </ul>
+                
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 首页英雄区域 -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>智能日程管理，<span>多端同步无忧</span></h1>
+                    <p>AtomPlanner 是一款专为现代生活设计的跨平台日程管理工具，帮助您在手机、电脑和平板之间无缝同步日程，让时间管理变得简单高效。</p>
+                    <div class="hero-buttons">
+                        <a href="#demo" class="btn">查看演示</a>
+                        <a href="#features" class="btn btn-outline">探索功能</a>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <!-- 这里可以放置你的应用截图或示意图 -->
+                    <img src="https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="AtomPlanner多设备展示" class="device-mockup">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 功能区域 -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>核心功能</h2>
+                <p>AtomPlanner 提供了一系列强大功能，帮助您更好地规划和管理时间</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-sync-alt"></i>
+                    </div>
+                    <h3>多端实时同步</h3>
+                    <p>在手机、电脑和平板上无缝同步您的日程安排，无论身在何处，都能随时查看和更新。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h3>智能提醒系统</h3>
+                    <p>自定义提醒时间，重要日程不再错过。支持多种提醒方式，确保您及时获知。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h3>个性化视图</h3>
+                    <p>日视图、周视图、月视图自由切换，自定义颜色标签，让日程管理清晰直观。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>协作与共享</h3>
+                    <p>与团队成员或家人共享日历，轻松协调会议和活动，提升协作效率。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h3>数据安全加密</h3>
+                    <p>端到端加密保护您的日程隐私，确保您的个人数据安全无忧。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>时间分析报告</h3>
+                    <p>生成时间使用报告，帮助您分析时间分配，提升工作效率和生活平衡。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 演示区域 -->
+    <section class="demo" id="demo">
+        <div class="container">
+            <div class="section-title">
+                <h2>在线演示</h2>
+                <p>体验 AtomPlanner 的核心功能，了解如何管理您的日程</p>
+            </div>
+            
+            <div class="demo-container">
+                <div class="demo-text">
+                    <h3>简洁直观的日程管理</h3>
+                    <p>AtomPlanner 提供直观的用户界面，让日程管理变得简单高效。拖拽调整时间，快速添加事项，一切尽在掌握。</p>
+                    
+                    <div class="schedule-demo">
+                        <h4>今日日程示例</h4>
+                        <div class="schedule-item">
+                            <div class="time-badge">09:00 - 10:30</div>
+                            <div class="schedule-text">团队项目会议</div>
+                        </div>
+                        <div class="schedule-item">
+                            <div class="time-badge">11:00 - 12:00</div>
+                            <div class="schedule-text">产品原型设计</div>
+                        </div>
+                        <div class="schedule-item">
+                            <div class="time-badge">14:00 - 15:30</div>
+                            <div class="schedule-text">客户需求讨论</div>
+                        </div>
+                        <div class="schedule-item">
+                            <div class="time-badge">16:00 - 17:00</div>
+                            <div class="schedule-text">代码审查</div>
+                        </div>
+                    </div>
+                    
+                    <p style="margin-top: 20px;">这只是基础演示，完整版提供更丰富的功能和自定义选项。</p>
+                </div>
+                
+                <div class="demo-visual">
+                    <!-- 这里可以放置你的应用界面截图 -->
+                    <img src="https://images.unsplash.com/photo-1512486130939-2c4f79935e4f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="AtomPlanner界面演示">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 技术栈区域 -->
+    <section class="tech-stack" id="tech">
+        <div class="container">
+            <div class="section-title">
+                <h2>技术栈</h2>
+                <p>AtomPlanner 采用现代Web技术构建，确保高性能和卓越用户体验</p>
+            </div>
+            
+            <div class="tech-icons">
+                <div class="tech-item">
+                    <div class="tech-icon">
+                        <i class="fab fa-html5"></i>
+                    </div>
+                    <p>HTML5</p>
+                </div>
+                
+                <div class="tech-item">
+                    <div class="tech-icon">
+                        <i class="fab fa-css3-alt"></i>
+                    </div>
+                    <p>CSS3</p>
+                </div>
+                
+                <div class="tech-item">
+                    <div class="tech-icon">
+                        <i class="fab fa-js"></i>
+                    </div>
+                    <p>JavaScript</p>
+                </div>
+                
+                <div class="tech-item">
+                    <div class="tech-icon">
+                        <i class="fab fa-vuejs"></i>
+                    </div>
+                    <p>Vue.js</p>
+                </div>
+                
+                <div class="tech-item">
+                    <div class="tech-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <p>IndexedDB</p>
+                </div>
+                
+                <div class="tech-item">
+                    <div class="tech-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <p>PWA</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚/联系区域 -->
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <a href="#" class="footer-logo">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>AtomPlanner</span>
+                    </a>
+                    <p>AtomPlanner 是一款开源的跨平台日程管理工具，致力于帮助人们更高效地管理时间，平衡工作与生活。</p>
+                    <div class="social-icons">
+                        <a href="https://github.com/atomthomasxuan" title="GitHub" target="_blank">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <a href="#" title="Twitter">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" title="Email">
+                            <i class="fas fa-envelope"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="#home">首页</a></li>
+                        <li><a href="#features">功能</a></li>
+                        <li><a href="#demo">演示</a></li>
+                        <li><a href="#tech">技术栈</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>开发资源</h4>
+                    <ul>
+                        <li><a href="https://github.com/atomthomasxuan" target="_blank">GitHub仓库</a></li>
+                        <li><a href="#">API文档</a></li>
+                        <li><a href="#">贡献指南</a></li>
+                        <li><a href="#">问题反馈</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>项目状态</h4>
+                    <ul>
+                        <li><a href="#">开发中</a></li>
+                        <li><a href="#">路线图</a></li>
+                        <li><a href="#">更新日志</a></li>
+                        <li><a href="#">计划功能</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2023 AtomPlanner 项目. 本页面为项目展示页面，代码开源。</p>
+                <p>GitHub仓库: <a href="https://github.com/atomthomasxuan" style="color: var(--accent-color);">github.com/atomthomasxuan</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单切换
+        document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
+            const navLinks = document.querySelector('.nav-links');
+            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+        });
+        
+        // 响应式导航菜单调整
+        window.addEventListener('resize', function() {
+            const navLinks = document.querySelector('.nav-links');
+            if (window.innerWidth > 768) {
+                navLinks.style.display = 'flex';
+            } else {
+                navLinks.style.display = 'none';
+            }
+        });
+        
+        // 简易交互演示：添加日程示例
+        document.addEventListener('DOMContentLoaded', function() {
+            const scheduleDemo = document.querySelector('.schedule-demo');
+            
+            // 点击日程项可以标记为完成
+            const scheduleItems = document.querySelectorAll('.schedule-item');
+            scheduleItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    this.classList.toggle('completed');
+                    if (this.classList.contains('completed')) {
+                        this.style.opacity = '0.7';
+                        this.style.textDecoration = 'line-through';
+                    } else {
+                        this.style.opacity = '1';
+                        this.style.textDecoration = 'none';
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 </html>
